@@ -51,7 +51,9 @@
     <dependency>
       <groupId>org.postgresql</groupId>
       <artifactId>postgresql</artifactId>
-      <version>42.2.20</version>
+      <!-- 42.7.4 (security audit 2026-12-19): 42.2.20 instantiated a class named in the URL
+           (socketFactory, CVE-2022-21724). -->
+      <version>42.7.4</version>
     </dependency>
 
     <dependency>
