@@ -1,4 +1,4 @@
-<Schema name="FoodMart">
+<Schema name="FoodMart" defaultRole="Everyone">
 
 <!-- estimatedCount / approxRowCount on the elements below are measured member counts, taken on
      2026-10-14 from the engine's own MDSCHEMA_LEVELS LEVEL_CARDINALITY and spot-checked against
@@ -1024,6 +1024,12 @@ Iif("sales_fact_1997"."promotion_id" = 0, 0, "sales_fact_1997"."store_sales")
             <HierarchyGrant hierarchy="[Gender]" access="none"/>
         </CubeGrant>
     </SchemaGrant>
+</Role>
+
+<!-- What everybody whom no other role names sees: all of it. The schema's defaultRole; without one,
+     a signed-in user outside every role would see nothing (engine 9.3.0-emondrian.124). -->
+<Role name="Everyone">
+    <SchemaGrant access="all"/>
 </Role>
 
 </Schema>
