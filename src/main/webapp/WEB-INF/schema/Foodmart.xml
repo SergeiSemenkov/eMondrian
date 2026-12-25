@@ -458,11 +458,35 @@ Iif("sales_fact_1997"."promotion_id" = 0, 0, "sales_fact_1997"."store_sales")
     <Formula>[Measures].[Store Sales] - [Measures].[Store Cost]</Formula>
     <CalculatedMemberProperty name="FORMAT_STRING" value="$#,##0.00"/>
   </CalculatedMember>
-  <CalculatedMember name="Profit last Period" dimension="Measures" formula="COALESCEEMPTY((Measures.[Profit], [Time].[Time].PREVMEMBER),    Measures.[Profit])" visible="false">
+  <CalculatedMember name="Profit last Period" dimension="Measures" visible="false">
+    <!-- The period before the one shown. Excel puts members of the hierarchy [Time] on an axis, Power BI
+         the columns [Time.Year], [Time.Quarter] and [Time.Month]; the formula finds the period in [Time]
+         from whichever is set (no year set: the year [Time] is at), steps back, and resets the columns. -->
+    <Formula><![CDATA[CoalesceEmpty(([Measures].[Profit],
+  IIf(NOT ([Time.Month].CurrentMember IS [Time.Month].DefaultMember) AND [Time.Month].CurrentMember.Properties("MEMBER_TYPE") <> 4,
+    Filter(Descendants(IIf([Time.Year].CurrentMember IS [Time.Year].DefaultMember,
+      Ancestor([Time].CurrentMember, [Time].[Year]),
+      Filter([Time].[Year].Members,
+        Cast([Time].CurrentMember.Properties("KEY") AS String) = Cast([Time.Year].CurrentMember.Properties("KEY") AS String)).Item(0)), [Time].[Month]),
+      Cast([Time].CurrentMember.Properties("KEY") AS String) = Cast([Time.Month].CurrentMember.Properties("KEY") AS String)).Item(0),
+  IIf(NOT ([Time.Quarter].CurrentMember IS [Time.Quarter].DefaultMember) AND [Time.Quarter].CurrentMember.Properties("MEMBER_TYPE") <> 4,
+    Filter(Descendants(IIf([Time.Year].CurrentMember IS [Time.Year].DefaultMember,
+      Ancestor([Time].CurrentMember, [Time].[Year]),
+      Filter([Time].[Year].Members,
+        Cast([Time].CurrentMember.Properties("KEY") AS String) = Cast([Time.Year].CurrentMember.Properties("KEY") AS String)).Item(0)), [Time].[Quarter]),
+      Cast([Time].CurrentMember.Properties("KEY") AS String) = Cast([Time.Quarter].CurrentMember.Properties("KEY") AS String)).Item(0),
+  IIf(NOT ([Time.Year].CurrentMember IS [Time.Year].DefaultMember),
+    IIf([Time.Year].CurrentMember IS [Time.Year].DefaultMember,
+      Ancestor([Time].CurrentMember, [Time].[Year]),
+      Filter([Time].[Year].Members,
+        Cast([Time].CurrentMember.Properties("KEY") AS String) = Cast([Time.Year].CurrentMember.Properties("KEY") AS String)).Item(0)),
+    [Time].CurrentMember))).PrevMember,
+  [Time.Year].DefaultMember, [Time.Quarter].DefaultMember, [Time.Month].DefaultMember),
+  [Measures].[Profit])]]></Formula>
     <CalculatedMemberProperty name="FORMAT_STRING" value="$#,##0.00"/>
     <CalculatedMemberProperty name="MEMBER_ORDINAL" value="18"/>
   </CalculatedMember>
-  <CalculatedMember name="Profit Growth" dimension="Measures" formula="([Measures].[Profit] - [Measures].[Profit last Period]) / [Measures].[Profit last Period]" visible="true" caption="Gewinn-Wachstum">
+  <CalculatedMember name="Profit Growth" dimension="Measures" formula="IIf(IsEmpty([Measures].[Profit]), NULL, ([Measures].[Profit] - [Measures].[Profit last Period]) / [Measures].[Profit last Period])" visible="true" caption="Gewinn-Wachstum">
   </CalculatedMember>
   <CalculatedMember name="Store Sales / 1000" dimension="Measures" formula="[Measures].[Store Sales] / 1000" visible="true" displayFolder="Store\Calculation" formatString="#,###.00">
     <CalculatedMemberProperty name="FORMAT_STRING" value="0.0%"/>
