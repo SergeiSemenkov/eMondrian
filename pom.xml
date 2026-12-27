@@ -27,7 +27,7 @@
     <dependency>
       <groupId>pentaho</groupId>
       <artifactId>mondrian</artifactId>
-      <version>9.3.0-emondrian.144</version>
+      <version>9.3.0-emondrian.145</version>
     </dependency>
 
     <!-- Needed to compile emondrian.*XmlaRequestCallback (implements
@@ -59,7 +59,7 @@
     <dependency>
       <groupId>org.hsqldb</groupId>
       <artifactId>hsqldb</artifactId>
-      <version>2.3.2</version>
+      <version>2.7.4</version>
     </dependency>
 
     <dependency>
